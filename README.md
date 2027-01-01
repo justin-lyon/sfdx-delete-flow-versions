@@ -20,6 +20,9 @@ npm install
 
 # Do not forget the double hyphen between npm start and the options.
 npm start -- --username=targetenvusername --checkonly
+
+# Preview only the flow whose DeveloperName is Order_Approval.
+npm start -- -u targetenvusername -c -f Order_Approval
 ```
 
 # options
@@ -29,6 +32,9 @@ npm start -- --username=targetenvusername --checkonly
 | 1 | -u, --username | Yes | The sfdx username for the target environment. It should be visible locally on your machine using `sfdx force:org:list` |
 | 2 | -c, --checkonly | No | Get a list of all obsolete Flows without deleting them. |
 | 3 | -m, --include-managed | No | Default FALSE, include flows that belong to namespaces. |
+| 4 | -f, --flow-name | No | Limit reports and cleanup to one exact, case-sensitive Flow DeveloperName. Omit this option to include all eligible flows. |
+
+Run with `-c` first and review the four files in `data/`. Removing `-c` deletes the selected inactive versions and their interviews. With `-m`, the name can match flows in multiple namespaces.
 
 # sample stdout
 

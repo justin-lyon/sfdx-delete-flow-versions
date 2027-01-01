@@ -1,6 +1,8 @@
 const sfdx = require('./sfdx.service');
 const { mkdir, writeJson } = require('./file.service');
-const { checkonly } = require('./config');
+const { checkonly, flowName } = require('./config');
+
+const matchesFlow = flow => flowName === undefined || flow.name === flowName;
 
 const deleteFlowInterviews = async (interviewIds) => {
   const fulfillments = [];
@@ -54,7 +56,7 @@ const main = async () => {
   try {
     await init();
     await sfdx.login();
-    const flowCountsByStatus = await sfdx.queryFlowsByNameAndStatus();
+    const flowCountsByStatus = (await sfdx.queryFlowsByNameAndStatus()).filter(matchesFlow);
     console.info('flowCountsByStatus count', flowCountsByStatus.length);
 
     const atRiskFlows = findAtRiskFlows(flowCountsByStatus);
@@ -63,15 +65,15 @@ const main = async () => {
     await writeJson('flows-by-status.json', flowCountsByStatus);
     await writeJson('at-risk-flows.json', atRiskFlows);
 
-    const inactiveFlows = await sfdx.queryInactiveFlows();
+    const inactiveFlows = (await sfdx.queryInactiveFlows()).filter(matchesFlow);
     console.info('inactiveFlows count', inactiveFlows.length);
+    await writeJson('inactive-flows.json', inactiveFlows);
 
     if (inactiveFlows.length === 0) {
+      await writeJson('flow-interviews.json', []);
       console.info('✅ no inactive flows found');
       return;
     }
-
-    await writeJson('inactive-flows.json', inactiveFlows);
 
     const flowViewIds = inactiveFlows.map(f => f.id.slice(0, 15));
     const interviews = await sfdx.queryInterviewsByFlowVersion(flowViewIds);
